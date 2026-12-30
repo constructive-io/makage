@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.8.3](https://github.com/constructive-io/makage/compare/makage@0.8.2...makage@0.8.3) (2026-12-30)
+
+### Performance Improvements
+
+- **build:** speed up builds 10x-18x with native TypeScript 7 and parallel CJS/ESM emit ([#21](https://github.com/constructive-io/makage/issues/21)) ([5472193](https://github.com/constructive-io/makage/commit/5472193611058dc12112df7ad3961fd928a0e226))
+
 ## [0.8.2](https://github.com/constructive-io/makage/compare/makage@0.8.1...makage@0.8.2) (2026-11-23)
 
 **Note:** Version bump only for package makage
