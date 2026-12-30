@@ -77,15 +77,6 @@ importers:
       "@typescript/typescript-darwin-x64":
         specifier: 7.1.2
         version: 7.1.2
-      "@typescript/typescript-freebsd-arm64":
-        specifier: 7.1.2
-        version: 7.1.2
-      "@typescript/typescript-freebsd-x64":
-        specifier: 7.1.2
-        version: 7.1.2
-      "@typescript/typescript-linux-arm":
-        specifier: 7.1.2
-        version: 7.1.2
       "@typescript/typescript-linux-arm64":
         specifier: 7.1.2
         version: 7.1.2
@@ -1414,24 +1405,6 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  "@typescript/typescript-freebsd-arm64@7.1.2":
-    resolution:
-      {
-        integrity: sha512-HwXqnoIqGZw5Tqkg6rErOfs2LSsvQDJ1+QwoPVVVlS5UI9mUIc0/h+yAO6guvSn4gg9RqfcvxP2kcIIV4CxGGw==,
-      }
-    engines: { node: ">=16.20.0" }
-    cpu: [arm64]
-    os: [freebsd]
-
-  "@typescript/typescript-freebsd-x64@7.1.2":
-    resolution:
-      {
-        integrity: sha512-rrb0b6dPAgqvLCu6/dz7+urwmnikpWlbo7f75GjZTL1yZzM0KTiDH3o+2uKorWW0U2+EoUHnzDxMKKWOFXB/0A==,
-      }
-    engines: { node: ">=16.20.0" }
-    cpu: [x64]
-    os: [freebsd]
-
   "@typescript/typescript-linux-arm64@7.1.2":
     resolution:
       {
@@ -1439,15 +1412,6 @@ packages:
       }
     engines: { node: ">=16.20.0" }
     cpu: [arm64]
-    os: [linux]
-
-  "@typescript/typescript-linux-arm@7.1.2":
-    resolution:
-      {
-        integrity: sha512-FyanH4+/SarhqHEKDgTEObfKxoIWAlyMCwU37gAoZY9S3Fz6IOttqXQzL4QWac2hGZglbLw8RWyNiDcU9gGO0Q==,
-      }
-    engines: { node: ">=16.20.0" }
-    cpu: [arm]
     os: [linux]
 
   "@typescript/typescript-linux-x64@7.1.2":
@@ -7239,16 +7203,7 @@ snapshots:
   "@typescript/typescript-darwin-x64@7.1.2":
     optional: true
 
-  "@typescript/typescript-freebsd-arm64@7.1.2":
-    optional: true
-
-  "@typescript/typescript-freebsd-x64@7.1.2":
-    optional: true
-
   "@typescript/typescript-linux-arm64@7.1.2":
-    optional: true
-
-  "@typescript/typescript-linux-arm@7.1.2":
     optional: true
 
   "@typescript/typescript-linux-x64@7.1.2":
