@@ -1,10 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { parse as parseYaml } from 'yaml';
-
 import { findWorkspaceRoot } from './workspace';
-import { findWorkspacePackageFiles } from './workspacePatterns';
 
 interface WorkspaceLeak {
   field: string;
@@ -19,6 +16,7 @@ const DEP_FIELDS = [
 ] as const;
 
 const WORKSPACE_FILE = 'pnpm-workspace.yaml';
+const MANIFEST_READ_CONCURRENCY = 32;
 
 export async function runCheckPublish(args: string[]) {
   const strict = args.includes('--strict');
@@ -110,6 +108,12 @@ async function readWorkspaceVersions(from: string): Promise<Map<string, string>>
   const root = await findWorkspaceRoot(from);
   if (!root) return versions;
 
+  // Lazy-load yaml and glob only when workspace: protocols actually need resolution
+  const [{ parse: parseYaml }, { findWorkspacePackageFiles }] = await Promise.all([
+    import('yaml'),
+    import('./workspacePatterns'),
+  ]);
+
   let patterns: string[];
   try {
     const raw = await fs.readFile(path.join(root, WORKSPACE_FILE), 'utf8');
@@ -118,13 +122,30 @@ async function readWorkspaceVersions(from: string): Promise<Map<string, string>>
     return versions;
   }
 
-  const files = await findWorkspacePackageFiles(root, patterns);
+  const files = (await findWorkspacePackageFiles(root, patterns)).sort();
 
-  for (const file of files) {
-    try {
-      const manifest = JSON.parse(await fs.readFile(path.join(root, file), 'utf8'));
-      if (manifest.name && manifest.version) versions.set(manifest.name, manifest.version);
-    } catch {}
+  // Read manifests in bounded batches to avoid EMFILE under parallel workspace builds
+  // while merging entries in deterministic sorted order.
+  for (let i = 0; i < files.length; i += MANIFEST_READ_CONCURRENCY) {
+    const batch = files.slice(i, i + MANIFEST_READ_CONCURRENCY);
+    const manifests = await Promise.all(
+      batch.map(async (file) => {
+        try {
+          return JSON.parse(await fs.readFile(path.join(root, file), 'utf8'));
+        } catch (err: any) {
+          if (err && (err.code === 'EMFILE' || err.code === 'ENFILE')) {
+            throw err;
+          }
+          return null;
+        }
+      })
+    );
+
+    for (const manifest of manifests) {
+      if (manifest?.name && manifest?.version) {
+        versions.set(manifest.name, manifest.version);
+      }
+    }
   }
 
   return versions;

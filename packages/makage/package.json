@@ -35,11 +35,22 @@
     "glob": "^11.0.0",
     "yaml": "^2.7.0"
   },
+  "optionalDependencies": {
+    "@typescript/typescript-darwin-arm64": "7.1.2",
+    "@typescript/typescript-darwin-x64": "7.1.2",
+    "@typescript/typescript-freebsd-arm64": "7.1.2",
+    "@typescript/typescript-freebsd-x64": "7.1.2",
+    "@typescript/typescript-linux-arm": "7.1.2",
+    "@typescript/typescript-linux-arm64": "7.1.2",
+    "@typescript/typescript-linux-x64": "7.1.2",
+    "@typescript/typescript-win32-arm64": "7.1.2",
+    "@typescript/typescript-win32-x64": "7.1.2"
+  },
   "scripts": {
     "copy": "cpy ../../LICENSE README.md package.json dist --flat",
     "clean": "rimraf dist",
     "prepublishOnly": "npm run build",
-    "build": "npm run clean; tsc; tsc -p tsconfig.esm.json; npm run copy",
+    "build": "npm run clean && tsc && tsc -p tsconfig.esm.json && npm run copy && node -e \"require('fs').chmodSync('dist/cli.js', 0o755)\"",
     "lint": "eslint . --fix",
     "test": "jest",
     "test:watch": "jest --watch"

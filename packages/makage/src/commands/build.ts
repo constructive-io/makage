@@ -1,7 +1,7 @@
-import { runClean } from './clean';
-import { runBuildTs } from './buildTs';
 import { runAssets } from './assets';
+import { runBuildTs } from './buildTs';
 import { runCheckPublish } from './checkPublish';
+import { runClean } from './clean';
 
 export async function runBuild(args: string[]) {
   console.log('[makage] starting full build...\n');
