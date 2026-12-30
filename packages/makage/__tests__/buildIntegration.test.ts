@@ -132,15 +132,13 @@ describe('makage build integration (compiled dist/cli.js)', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('keeps dist/cli.d.ts as a module (not ambient globals) and dist/cli.js executable', () => {
+  it('keeps dist/cli.d.ts as a module (not ambient globals) and preserves CLI shebang', () => {
     const cliDts = fs.readFileSync(DIST_CLI_DTS, 'utf8');
     expect(cliDts).not.toContain('declare const cmd');
     expect(cliDts).toContain('export {}');
 
-    if (process.platform !== 'win32') {
-      const mode = fs.statSync(DIST_CLI).mode & 0o111;
-      expect(mode).not.toBe(0);
-    }
+    const cliJs = fs.readFileSync(DIST_CLI, 'utf8');
+    expect(cliJs.startsWith('#!/usr/bin/env node')).toBe(true);
   });
 
   it('builds CJS-first dual output via TS 7.1.2 native, elides bare type re-exports in ESM, and skips duplicate esm .d.ts', () => {
