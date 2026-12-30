@@ -13,7 +13,7 @@
   </a>
 </p>
 
-`makage` is a tiny, cross-platform build helper that replaces common build tools like `cpy` and `rimraf` with zero dependencies. It provides essential commands for managing package builds in monorepos.
+`makage` is a tiny, cross-platform build helper that replaces common build tools like `cpy` and `rimraf`. It provides essential commands for managing CJS-first dual-format package builds in monorepos.
 
 > **makage** = `make` + `package`. A delightful portmanteau, like brunch for build tools—except makage actually gets things done.
 
@@ -119,7 +119,7 @@ These conventions allow for clean package distribution while maintaining a modul
 - **Assets helper** - One-command copying of LICENSE, README, and package.json
 - **Build TypeScript helper** - Run both CJS and ESM TypeScript builds
 - **Update workspace dependencies** - Automatically convert internal package references to `workspace:*`
-- **Zero dependencies** - Uses only Node.js built-in modules
+- **Fast native TypeScript 7 compilation** - Bundles platform-native `@typescript/typescript-*` binaries (`optionalDependencies`) with automatic fallback to workspace `tsc` for legacy TS 5 configs
 
 ## Usage
 
@@ -168,15 +168,21 @@ makage deps --all --dry-run
 
 ## Commands
 
-### `makage build [--dev]`
+### `makage build [--dev] [--compiler auto|ts7|tsc] [--sequential]`
 
-Complete build workflow that runs clean, build-ts, and assets in sequence.
+Complete clean build workflow that runs `clean`, `build-ts`, `assets`, and `check-publish`.
 
-- Use `--dev` to enable source maps via `--declarationMap` flag
+- Uses the bundled native TypeScript 7.1.2 compiler directly when `tsconfig.json` is TS 7-compatible, and automatically falls back to the workspace `tsc` for TS 5 configs (e.g. `moduleResolution: "node"`, `baseUrl`, or omitted TS 5 defaults) or when installed with `--no-optional`
+- Runs primary CJS compilation (with full type-checking and `.d.ts` output) and secondary ESM emit (`--noCheck --declaration false`) in parallel whenever output directories are disjoint
+- Use `--dev` to enable `--declarationMap` on the CJS build
+- Use `--compiler tsc` (or `MAKAGE_COMPILER=tsc`) to force the workspace `tsc`, or `--sequential` (or `MAKAGE_SEQUENTIAL=1`) to run CJS then ESM sequentially
+
+> **Note:** Workspaces using TS 5 fallback, `--no-optional`, or platforms outside the bundled `@typescript/typescript-*` targets should keep `typescript` in workspace `devDependencies`.
 
 ```bash
-makage build       # production build
-makage build --dev # development build with source maps
+makage build                # clean production build (CJS-first + parallel ESM)
+makage build --dev          # development build with declaration source maps
+makage build --compiler tsc # force workspace tsc
 ```
 
 ### `makage clean [path...]`
@@ -223,12 +229,13 @@ Combines common asset copying tasks:
 makage assets
 ```
 
-### `makage build-ts [--dev]`
+### `makage build-ts [--dev] [--compiler auto|ts7|tsc] [--sequential] [--esm-declarations] [--esm-check]`
 
-Runs TypeScript compilation for both CommonJS and ESM:
-1. `tsc` (CommonJS)
-2. `tsc -p tsconfig.esm.json` (ESM)
+Runs CJS-first TypeScript compilation for both CommonJS and ESM in parallel:
+1. Primary CJS pass (`tsconfig.json`): full type-checking + `.js` + `.d.ts` (plus `--declarationMap` in `--dev`)
+2. Secondary ESM pass (`tsconfig.esm.json`, skipped if absent): runs concurrently with `--noCheck` and `--declaration false` (unless `tsconfig.esm.json` explicitly sets `"declaration": true`, `package.json` references `esm/*.d.ts`, or `--esm-declarations` is passed)
 
+- Uses the bundled native TypeScript 7 platform binary directly when compatible (`--compiler auto`), falling back automatically to workspace `tsc` for legacy configs
 - Use `--dev` to add `--declarationMap` for better debugging experience
 
 ```bash
@@ -345,7 +352,7 @@ Most monorepo packages need the same basic build operations:
 - Copy LICENSE and README to distribution
 - Build TypeScript for both CJS and ESM
 
-Instead of installing multiple dependencies (`cpy`, `rimraf`, etc.) in every package, `makage` provides these essentials with zero dependencies, using only Node.js built-in modules.
+Instead of installing multiple tools (`cpy`, `rimraf`, `copyfiles`, etc.) in every package, `makage` provides these essentials in one lightweight CLI.
 
 ## Development
 
